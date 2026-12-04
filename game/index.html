@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banished Alphabet — every word costs its first letter</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main id="app" aria-label="Banished Alphabet word game">
+  <header id="topbar">
+    <div>
+      <h1>BANISHED <span>ALPHABET</span></h1>
+      <p id="tagline">Every word you play banishes its own first letter — forever.</p>
+    </div>
+    <div id="pills" aria-label="Game status">
+      <div class="pill"><label>Round</label><strong id="pill-round">1 / 10</strong></div>
+      <div class="pill"><label>Score</label><strong id="pill-score">0</strong></div>
+      <div class="pill"><label>Letters left</label><strong id="pill-letters">26</strong></div>
+      <div class="pill"><label>Strikes</label><strong id="pill-strikes">○ ○ ○</strong></div>
+    </div>
+  </header>
+
+  <section id="board">
+    <div id="play-column">
+      <div id="chunk-card">
+        <div id="chunk-label">Play a word containing</div>
+        <div id="chunk-tiles" aria-label="Required letters"></div>
+        <div id="golden-note">Golden letter <strong id="golden-letter">?</strong> in your word = <strong>+10</strong></div>
+        <div id="timer-row"><div id="timer-bar"></div><span id="timer-text">40s</span></div>
+      </div>
+
+      <div id="typed-row" aria-label="Your word so far"></div>
+      <p id="message" role="status" aria-live="polite">Type a word, then press Enter.</p>
+
+      <div id="buttons">
+        <button id="btn-play" type="button">Play word ⏎</button>
+        <button id="btn-hint" type="button">Hint −15</button>
+        <button id="btn-swap" type="button">New chunk −10</button>
+        <button id="btn-erase" type="button">⌫ Erase</button>
+      </div>
+
+      <div id="keyboard" aria-label="Alphabet — banished letters are crossed out"></div>
+    </div>
+
+    <aside id="side-panel">
+      <h2>How to play</h2>
+      <ol id="rules-list">
+        <li>Each round deals a <strong>letter chunk</strong> (like <em>AR</em>). Type any real word of 4+ letters that contains it.</li>
+        <li><strong>The twist:</strong> your word's <strong>first letter is banished</strong> for the rest of the game. No later word may use it — so sacrifice letters you won't miss (play <em>QUARTZ</em>, lose Q).</li>
+        <li>Survive <strong>10 rounds</strong> to win. The alphabet shrinks from 26 letters to 16.</li>
+        <li>Rule breaks and running out of the 40-second clock cost a <strong>strike</strong>. Three strikes and you lose. A word missing from the dictionary costs nothing.</li>
+        <li>Long words, rare letters (J Q X Z) and the round's <strong>golden letter</strong> score more.</li>
+      </ol>
+      <p id="controls-note"><strong>Controls:</strong> type on your keyboard or click letters · <strong>Enter</strong> plays the word · <strong>Backspace</strong> erases · <strong>H</strong> hint · <strong>N</strong> new chunk (both while the word box is empty).</p>
+      <h2>Words played</h2>
+      <div id="history"><span id="history-empty">None yet — your first word banishes its first letter.</span></div>
+    </aside>
+  </section>
+
+  <div id="overlay" hidden>
+    <div id="overlay-card">
+      <h2 id="overlay-title">Banished Alphabet</h2>
+      <p id="overlay-text"></p>
+      <div id="overlay-stats"></div>
+      <button id="btn-start" type="button">Start playing</button>
+      <p id="overlay-keys">Keyboard or mouse · Enter plays a word · R restarts</p>
+    </div>
+  </div>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

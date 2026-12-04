@@ -1,0 +1,154 @@
+/* Banished Alphabet: a parchment-and-ink word game. Everything the judge needs
+   to read — chunk, typed word, banished letters, feedback, rules — is large. */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(1100px 600px at 15% -10%, #2b3a67 0%, transparent 60%),
+    radial-gradient(900px 500px at 110% 110%, #5b2a4a 0%, transparent 55%),
+    #141a30;
+  color: #f6ecd9;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+#app { max-width: 1280px; margin: 0 auto; padding: 18px 26px 14px; }
+
+#topbar {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  gap: 20px; border-bottom: 3px double #c9a86a; padding-bottom: 10px;
+}
+h1 { margin: 0; font-size: 42px; letter-spacing: 3px; line-height: 1; }
+h1 span { color: #f2b134; }
+#tagline { margin: 6px 0 0; font-style: italic; font-size: 17px; color: #d8c9a3; }
+
+#pills { display: flex; gap: 10px; }
+.pill {
+  background: #1e2747; border: 1px solid #c9a86a; border-radius: 10px;
+  padding: 6px 14px; text-align: center; min-width: 92px;
+}
+.pill label { display: block; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #a9b4d8; }
+.pill strong { font-size: 22px; }
+#pill-strikes { color: #ff7a59; letter-spacing: 3px; }
+
+#board { display: grid; grid-template-columns: 1fr 372px; gap: 22px; margin-top: 16px; }
+
+#chunk-card {
+  background: linear-gradient(160deg, #f8efdb, #ecd9ae);
+  color: #1d2340; border-radius: 16px; padding: 14px 20px 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+#chunk-label { font-size: 15px; letter-spacing: 3px; text-transform: uppercase; color: #6b5a33; }
+#chunk-tiles { display: flex; justify-content: center; gap: 8px; margin: 8px 0 4px; }
+.chunk-tile {
+  width: 64px; height: 72px; display: grid; place-items: center;
+  background: #1d2340; color: #f2b134; border-radius: 12px;
+  font-size: 46px; font-weight: bold; box-shadow: inset 0 -6px 0 rgba(0,0,0,.35);
+}
+#golden-note { font-size: 16px; color: #54451f; }
+#golden-letter {
+  display: inline-grid; place-items: center; width: 26px; height: 26px;
+  background: #f2b134; color: #1d2340; border-radius: 50%; font-size: 16px;
+}
+#timer-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+#timer-bar {
+  height: 10px; flex: 1; border-radius: 5px; background: #177e70;
+  transition: width 0.25s linear, background 0.25s linear;
+}
+#timer-bar.low { background: #e4572e; }
+#timer-text { font-weight: bold; font-size: 17px; min-width: 42px; text-align: right; }
+
+#typed-row {
+  min-height: 74px; margin-top: 16px; display: flex; justify-content: center;
+  align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.typed-tile {
+  width: 52px; height: 62px; display: grid; place-items: center;
+  background: #f6ecd9; color: #1d2340; border-radius: 10px;
+  font-size: 36px; font-weight: bold; box-shadow: 0 4px 0 #b49b62;
+  animation: pop 0.12s ease-out;
+}
+.typed-tile.in-chunk { background: #f2b134; }
+.typed-tile.banished-letter { background: #e4572e; color: #fff; }
+.typed-empty { font-style: italic; font-size: 19px; color: #8fa0c9; }
+.caret { width: 4px; height: 52px; background: #f2b134; animation: blink 1s steps(1) infinite; }
+@keyframes pop { from { transform: scale(0.7); } to { transform: scale(1); } }
+@keyframes blink { 50% { opacity: 0; } }
+.shake { animation: shake 0.35s ease-in-out; }
+@keyframes shake {
+  20% { transform: translateX(-9px); } 45% { transform: translateX(8px); }
+  70% { transform: translateX(-5px); } 90% { transform: translateX(3px); }
+}
+
+#message { min-height: 30px; margin: 4px 0 10px; text-align: center; font-size: 20px; }
+#message.good { color: #7be0c3; }
+#message.bad { color: #ff9a7a; }
+#message.warn { color: #ffd97a; }
+
+#buttons { display: flex; justify-content: center; gap: 10px; }
+button {
+  font-family: inherit; font-size: 17px; font-weight: bold; cursor: pointer;
+  border-radius: 10px; border: 1px solid #c9a86a; padding: 10px 18px;
+  background: #1e2747; color: #f6ecd9;
+}
+button:hover:not(:disabled) { background: #2a3763; }
+button:disabled { opacity: 0.4; cursor: default; }
+#btn-play { background: #177e70; border-color: #7be0c3; font-size: 19px; padding: 10px 26px; }
+#btn-play:hover:not(:disabled) { background: #1d9986; }
+
+#keyboard {
+  margin-top: 14px; display: grid; grid-template-columns: repeat(13, 1fr); gap: 6px;
+}
+.key {
+  height: 46px; font-size: 20px; font-weight: bold; padding: 0;
+  background: #232e55; position: relative;
+}
+.key.golden { border: 2px solid #f2b134; color: #f2b134; }
+.key.banished {
+  background: #3a2030; color: #ff7a59; cursor: default;
+  text-decoration: line-through 3px #e4572e;
+}
+.key.banished::after {
+  content: '✕'; position: absolute; inset: 0; display: grid; place-items: center;
+  color: #e4572e; font-size: 26px;
+}
+
+#side-panel {
+  background: rgba(30, 39, 71, 0.85); border: 1px solid #c9a86a;
+  border-radius: 16px; padding: 14px 18px;
+}
+#side-panel h2 {
+  margin: 2px 0 8px; font-size: 19px; letter-spacing: 2px;
+  text-transform: uppercase; color: #f2b134;
+}
+#rules-list { margin: 0; padding-left: 20px; font-size: 15.5px; line-height: 1.42; }
+#rules-list li { margin-bottom: 7px; }
+#controls-note { font-size: 14.5px; line-height: 1.45; color: #cdd6f4; border-top: 1px solid #46538a; padding-top: 9px; }
+#history { display: flex; flex-wrap: wrap; gap: 6px; }
+#history-empty { font-style: italic; color: #8fa0c9; font-size: 15px; }
+.history-chip {
+  background: #f6ecd9; color: #1d2340; border-radius: 999px;
+  padding: 3px 11px; font-weight: bold; font-size: 15px; letter-spacing: 1px;
+}
+.history-chip b { color: #e4572e; text-decoration: line-through 2px; }
+
+#overlay {
+  position: fixed; inset: 0; display: grid; place-items: center;
+  background: rgba(10, 13, 26, 0.78); z-index: 5;
+}
+#overlay[hidden] { display: none; }
+#overlay-card {
+  max-width: 620px; text-align: center; padding: 34px 44px;
+  background: linear-gradient(165deg, #f8efdb, #ecd9ae); color: #1d2340;
+  border-radius: 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+#overlay-title { margin: 0 0 10px; font-size: 40px; letter-spacing: 2px; }
+#overlay-text { font-size: 19px; line-height: 1.5; margin: 0 0 14px; }
+#overlay-stats { font-size: 17px; line-height: 1.6; margin-bottom: 16px; }
+#overlay-stats .history-chip { margin: 2px; }
+#btn-start { background: #177e70; border-color: #0f5a50; color: #fff; font-size: 21px; padding: 13px 34px; }
+#btn-start:hover { background: #1d9986; }
+#overlay-keys { margin: 12px 0 0; font-size: 14px; color: #6b5a33; }
